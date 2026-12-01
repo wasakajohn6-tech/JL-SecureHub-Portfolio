@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JL SecureHub Cybersecurity Assessment and Risk Reporting Tool">
+    <title>Cybersecurity Assessment | JL SecureHub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">JL <span>SecureHub</span></div>
+    <p>CYBERSECURITY ASSESSMENT TOOL</p>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <span class="tag">SECURITY • RISK • PROTECTION</span>
+        <h1>Cybersecurity Risk Assessment</h1>
+        <p>Evaluate your organisation's basic security practices and identify areas that need improvement.</p>
+    </section>
+
+    <form id="assessmentForm">
+
+        <section class="panel">
+            <h2>01. Business Information</h2>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="businessName">Business / Organisation Name</label>
+                    <input type="text" id="businessName" placeholder="Enter organisation name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="industry">Industry</label>
+                    <select id="industry" required>
+                        <option value="">Select industry</option>
+                        <option>Education</option>
+                        <option>Healthcare</option>
+                        <option>Retail</option>
+                        <option>Finance</option>
+                        <option>Technology</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="assessor">Assessment Conducted By</label>
+                    <input type="text" id="assessor" placeholder="Assessor name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="assessmentDate">Assessment Date</label>
+                    <input type="date" id="assessmentDate" required>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>02. Security Assessment Checklist</h2>
+            <p class="section-description">Select Yes or No for each security control.</p>
+
+            <div id="checklist"></div>
+        </section>
+
+        <button type="submit" class="submit-btn">Generate Security Assessment</button>
+
+    </form>
+
+    <section id="results" class="panel results hidden">
+        <h2>03. Assessment Results</h2>
+        <div id="reportContent"></div>
+        <button type="button" id="printBtn" class="print-btn">Print Assessment Report</button>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 JL SecureHub | Cybersecurity & Software Solutions</p>
+    <p>Professional technology. Safer businesses.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
