@@ -1,5 +1,3 @@
-
-<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -22,72 +20,149 @@
 
 <main class="container">
 
-    <section class="welcome">
-        <div>
-            <p class="eyebrow">MANAGEMENT DASHBOARD</p>
-            <h1>Inventory Overview</h1>
-            <p>Monitor and manage your business stock.</p>
+    <!-- LOGIN AND REGISTRATION -->
+    <section id="authSection" class="auth-section">
+        <div class="auth-card">
+            <p class="eyebrow">SECURE ACCOUNT ACCESS</p>
+            <h1>Welcome to JL SecureHub</h1>
+            <p class="auth-description">
+                Sign in to manage your private inventory.
+            </p>
+
+            <div id="authMessage" class="auth-message"></div>
+
+            <form id="loginForm">
+                <h2>Sign In</h2>
+
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail" required>
+
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" required>
+
+                <button type="submit" class="save-btn">
+                    Sign In
+                </button>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <button type="button" id="showSignup">
+                        Create Account
+                    </button>
+                </p>
+            </form>
+
+            <form id="signupForm" hidden>
+                <h2>Create Account</h2>
+
+                <label for="signupEmail">Email Address</label>
+                <input type="email" id="signupEmail" required>
+
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword"
+                       minlength="6" required>
+
+                <button type="submit" class="save-btn">
+                    Register
+                </button>
+
+                <p class="auth-switch">
+                    Already registered?
+                    <button type="button" id="showLogin">
+                        Sign In
+                    </button>
+                </p>
+            </form>
         </div>
-        <button id="addProductBtn">+ Add Product</button>
     </section>
 
-    <section class="stats">
-        <article class="stat-card">
-            <p>Total Products</p>
-            <h2 id="totalProducts">0</h2>
-        </article>
-        <article class="stat-card">
-            <p>Total Stock Units</p>
-            <h2 id="totalStock">0</h2>
-        </article>
-        <article class="stat-card">
-            <p>Low Stock Items</p>
-            <h2 id="lowStock">0</h2>
-        </article>
-        <article class="stat-card">
-            <p>Inventory Value</p>
-            <h2 id="inventoryValue">KES 0</h2>
-        </article>
-    </section>
+    <!-- PRIVATE INVENTORY DASHBOARD -->
+    <section id="appSection" hidden>
 
-    <section class="inventory">
-        <div class="section-heading">
+        <section class="welcome">
             <div>
-                <h2>Product Inventory</h2>
-                <p>Manage your registered products</p>
+                <p class="eyebrow">MANAGEMENT DASHBOARD</p>
+                <h1>Inventory Overview</h1>
+                <p>Monitor and manage your business stock.</p>
+                <p class="account-info">
+                    Signed in as: <strong id="userEmail"></strong>
+                </p>
             </div>
-            <input type="search" id="searchInput"
-                   placeholder="Search products...">
-        </div>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>Category</th>
-                        <th>Price (KES)</th>
-                        <th>Quantity</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="productTable">
-                    <tr>
-                        <td colspan="6">No products registered yet.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+            <div class="dashboard-actions">
+                <button id="addProductBtn">+ Add Product</button>
+                <button id="logoutBtn" class="logout-btn">
+                    Sign Out
+                </button>
+            </div>
+        </section>
+
+        <section class="stats">
+            <article class="stat-card">
+                <p>Total Products</p>
+                <h2 id="totalProducts">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Total Stock Units</p>
+                <h2 id="totalStock">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Low Stock Items</p>
+                <h2 id="lowStock">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Inventory Value</p>
+                <h2 id="inventoryValue">KES 0</h2>
+            </article>
+        </section>
+
+        <section class="inventory">
+            <div class="section-heading">
+                <div>
+                    <h2>Product Inventory</h2>
+                    <p>Manage your registered products</p>
+                </div>
+
+                <input type="search" id="searchInput"
+                       placeholder="Search products...">
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price (KES)</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productTable">
+                        <tr>
+                            <td colspan="6">No products registered yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
     </section>
-
 </main>
 
+<!-- ADD / EDIT PRODUCT MODAL -->
 <div class="modal" id="productModal">
     <div class="modal-content">
+
         <div class="modal-heading">
             <h2 id="modalTitle">Add New Product</h2>
-            <button id="closeModal" class="close-btn">×</button>
+            <button id="closeModal" class="close-btn"
+                    type="button">×</button>
         </div>
 
         <form id="productForm">
@@ -111,7 +186,9 @@
             <input type="number" id="minimumStock" min="0"
                    step="1" value="5" required>
 
-            <button type="submit" class="save-btn">Save Product</button>
+            <button type="submit" class="save-btn">
+                Save Product
+            </button>
         </form>
     </div>
 </div>
@@ -121,6 +198,8 @@
     <p>Secure Technology. Smarter Future.</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
+
 </body>
 </html>
