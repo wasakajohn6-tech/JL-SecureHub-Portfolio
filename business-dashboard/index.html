@@ -120,41 +120,50 @@ Demonstration dashboard using sample sales data.
 </footer>
 
 <script>
-// Sample sales records generated for the demonstration dashboard.
-const items=[
-["Dell Laptop","Electronics",50000,35000],
-["HP Printer","Electronics",15000,10000],
-["Wireless Mouse","Accessories",1200,650],
-["Keyboard","Accessories",1800,950],
-["Monitor","Electronics",22000,15500],
-["Router","Networking",6500,4200]
-];
-
-let seed=20261203;
-function random(){
-seed=(seed*1664525+1013904223)>>>0;
-return seed/4294967296;
-}
-
-const sales=[];
-for(let i=1;i<=60;i++){
-const item=items[Math.floor(random()*items.length)];
-const units=Math.floor(random()*8)+1;
-const month=Math.floor(random()*12);
-const day=Math.floor(random()*28)+1;
-const revenue=units*item[2];
-const cost=units*item[3];
-sales.push({
-date:new Date(2026,month,day),
-product:item[0],
-category:item[1],
-units,
-revenue,
-profit:revenue-cost
-});
-}
+// Load the same sales records used by the Excel workbook.
+let sales = [];
+let items = [];
 
 const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+async function loadSalesData(){
+    try {
+        const response = await fetch("sales_data.json");
+
+        if (!response.ok) {
+            throw new Error("Could not load sales_data.json");
+        }
+
+        const records = await response.json();
+
+        sales = records.map(record => ({
+            ...record,
+            date: new Date(record.date)
+        }));
+
+        items = [...new Map(
+            sales.map(record => [
+                record.product,
+                [
+                    record.product,
+                    record.category,
+                    record.unit_price,
+                    record.unit_cost
+                ]
+            ])
+        ).values()];
+
+        updateDashboard();
+
+        console.log("Dashboard loaded:", sales.length, "sales records");
+
+    } catch (error) {
+        console.error("Sales data loading failed:", error);
+
+        document.getElementById("productTable").innerHTML =
+            '<tr><td colspan="5">Unable to load sales data. Please check sales_data.json.</td></tr>';
+    }
+}
 
 const money=value=>"KES "+value.toLocaleString("en-KE",{maximumFractionDigits:0});
 let charts={};
@@ -234,7 +243,7 @@ document.getElementById("productTable").innerHTML=productData.map(p=>
 }
 
 document.getElementById("period").addEventListener("change",updateDashboard);
-updateDashboard();
+loadSalesData();
 </script>
 </body>
 </html>

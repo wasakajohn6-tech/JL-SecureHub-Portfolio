@@ -1,3 +1,4 @@
+import json
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.chart import BarChart, LineChart, Reference
@@ -53,6 +54,7 @@ items = [
 ]
 
 start_date = date(2026, 1, 1)
+records = []
 
 for i in range(1, 61):
     product, category, price, cost = choice(items)
@@ -72,6 +74,19 @@ for i in range(1, 61):
         f"=E{row}*G{row}",
         f"=H{row}-I{row}"
     ])
+
+    records.append({
+        "date": sale_date.isoformat(),
+        "invoice_id": f"INV-{i:04d}",
+        "product": product,
+        "category": category,
+        "units": units,
+        "unit_price": price,
+        "unit_cost": cost,
+        "revenue": units * price,
+        "total_cost": units * cost,
+        "profit": units * (price - cost)
+    })
 
 for cell in sales[1]:
     cell.fill = header_fill
@@ -276,6 +291,9 @@ except AttributeError:
 
 filename = "JL_SecureHub_Business_Analytics.xlsx"
 wb.save(filename)
+
+with open("sales_data.json", "w", encoding="utf-8") as file:
+    json.dump(records, file, indent=2)
 
 print("SUCCESS: Business dashboard workbook created!")
 print(f"File: {filename}")
