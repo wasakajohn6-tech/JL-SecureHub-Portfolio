@@ -230,15 +230,11 @@ footer {
 </footer>
 
 <script>
-
 function checkURL() {
-
     const input = document.getElementById("urlInput").value.trim();
-
     const result = document.getElementById("result");
     const warningsList = document.getElementById("warnings");
-    const recommendationsList =
-        document.getElementById("recommendations");
+    const recommendationsList = document.getElementById("recommendations");
 
     if (!input) {
         alert("Please enter a website URL.");
@@ -248,90 +244,92 @@ function checkURL() {
     let url;
 
     try {
-        url = new URL(
-            /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(input)
-                ? input
-                : "https://" + input
-        );
+        const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(input);
+        url = new URL(hasScheme ? input : "https://" + input);
 
-        if (!["http:", "https:"].includes(url.protocol)) {
-            throw new Error("Unsupported protocol");
+        if (!["http:", "https:"].includes(url.protocol) || !url.hostname) {
+            throw new Error("Invalid URL");
         }
-
     } catch (error) {
-        alert("Please enter a valid website URL.");
+        alert("Please enter a valid HTTP or HTTPS website URL.");
         return;
     }
 
     const hostname = url.hostname.toLowerCase();
     const fullURL = url.href.toLowerCase();
 
-    let score = 0;
     const warnings = [];
     const recommendations = [];
+    let score = 0;
 
-    if (url.protocol !== "https:") {
-        score += 20;
-        warnings.push("Website does not use HTTPS encryption.");
+    // Check for username/password tricks in the original URL authority.
+    const authority = input
+        .replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "")
+        .split(/[/?#]/)[0];
+
+    if (authority.includes("@")) {
+        score += 35;
+        warnings.push("URL contains an @ symbol in its address section, which may disguise the real destination.");
     }
 
-    if (hostname.includes("@")) {
+    // Check whether the hostname is an IPv4 address.
+    const ipMatch = hostname.match(/^\d{1,3}(?:\.\d{1,3}){3}$/);
+    if (ipMatch && hostname.split(".").every(part => Number(part) <= 255)) {
         score += 25;
-        warnings.push("URL contains an unusual @ symbol.");
+        warnings.push("Website uses an IP address instead of a conventional domain name.");
     }
 
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
-        score += 30;
-        warnings.push("Website uses an IP address instead of a domain name.");
+    if (hostname.split(".").some(part => part.startsWith("xn--"))) {
+        score += 25;
+        warnings.push("Domain uses encoded international characters that could disguise its appearance.");
     }
 
-    if (hostname.split(".").length > 4) {
+    const labels = hostname.split(".");
+    if (labels.length > 4) {
         score += 15;
-        warnings.push("URL contains an unusually large number of subdomains.");
-    }
-
-    if (hostname.includes("xn--")) {
-        score += 25;
-        warnings.push("Domain contains encoded characters that may disguise its appearance.");
+        warnings.push("Domain contains an unusually large number of subdomains.");
     }
 
     const suspiciousWords = [
-        "login",
-        "verify",
-        "account",
-        "secure",
-        "update",
-        "password",
-        "banking",
-        "confirm",
-        "wallet"
+        "login", "verify", "account", "password",
+        "banking", "confirm", "wallet", "signin"
     ];
 
-    const foundWords = suspiciousWords.filter(word =>
-        hostname.includes(word)
-    );
+    const foundWords = suspiciousWords.filter(word => hostname.includes(word));
 
     if (foundWords.length > 0) {
-        score += Math.min(foundWords.length * 8, 24);
-        warnings.push(
-            "Domain contains potentially sensitive keywords: " +
-            foundWords.join(", ")
-        );
+        score += 8;
+        warnings.push("Domain contains sensitive-related words: " + foundWords.join(", ") + ". These words alone do not prove phishing.");
     }
 
-    if (hostname.includes("-")) {
-        score += 10;
-        warnings.push("Domain contains hyphens that may deserve closer inspection.");
-    }
-
-    if (hostname.length > 40) {
+    if (hostname.length > 45) {
         score += 10;
         warnings.push("Domain name is unusually long.");
     }
 
-    if (fullURL.length > 100) {
+    if (fullURL.length > 150) {
+        score += 5;
+        warnings.push("Complete URL is unusually long.");
+    }
+
+    const shorteners = [
+        "bit.ly", "tinyurl.com", "t.co", "goo.gl",
+        "is.gd", "ow.ly", "rebrand.ly", "shorturl.at"
+    ];
+
+    if (shorteners.includes(hostname)) {
+        score += 15;
+        warnings.push("This is a URL-shortening service, so the final destination is not immediately visible.");
+    }
+
+    if (url.port && !["80", "443"].includes(url.port)) {
         score += 10;
-        warnings.push("URL is unusually long.");
+        warnings.push("Website uses an unusual network port.");
+    }
+
+    // HTTP is a security concern, but not proof of phishing.
+    if (url.protocol === "http:") {
+        warnings.push("Website does not use HTTPS encryption. This alone does not mean it is a phishing site.");
     }
 
     score = Math.min(score, 100);
@@ -339,47 +337,40 @@ function checkURL() {
     let level;
     let riskClass;
 
-    if (score >= 50) {
+    if (score >= 45) {
         level = "HIGH RISK";
         riskClass = "high";
+        recommendations.push("Avoid visiting this address unless independently verified.");
+        recommendations.push("Never enter passwords, payment details or personal information.");
+        recommendations.push("Find the organisation's official website independently.");
     } else if (score >= 20) {
         level = "MEDIUM RISK";
         riskClass = "medium";
+        recommendations.push("Inspect the complete domain carefully.");
+        recommendations.push("Verify the address using an official source.");
+        recommendations.push("Avoid entering sensitive information until verified.");
     } else {
         level = "LOW RISK";
         riskClass = "low";
+        recommendations.push("No major warning signs were identified by these basic checks.");
+        recommendations.push("Verify the website owner and domain independently.");
+        recommendations.push("Do not trust unexpected links simply because the score is low.");
     }
 
     if (warnings.length === 0) {
-        warnings.push("No common URL warning signs were detected.");
+        warnings.push("No common URL warning signs were detected by this checker.");
     }
 
-    if (score >= 50) {
-        recommendations.push("Avoid opening this website.");
-        recommendations.push("Do not enter passwords or financial details.");
-        recommendations.push("Verify the website through its official source.");
-    } else if (score >= 20) {
-        recommendations.push("Inspect the domain name carefully.");
-        recommendations.push("Confirm the website address independently.");
-        recommendations.push("Avoid sharing sensitive information until verified.");
-    } else {
-        recommendations.push("Continue checking the website's identity.");
-        recommendations.push("Be careful with unexpected links and attachments.");
-        recommendations.push("A low score does not guarantee that a website is safe.");
-    }
-
-    document.getElementById("checkedURL").textContent =
-        "Website: " + url.href;
+    document.getElementById("checkedURL").textContent = "Website: " + url.href;
 
     const riskElement = document.getElementById("riskLevel");
     riskElement.textContent = level;
     riskElement.className = "risk " + riskClass;
 
-    document.getElementById("score").textContent =
-        "Risk score: " + score + " / 100";
+    document.getElementById("score").textContent = "Risk indicator: " + score + " / 100";
 
-    warningsList.innerHTML = "";
-    recommendationsList.innerHTML = "";
+    warningsList.replaceChildren();
+    recommendationsList.replaceChildren();
 
     warnings.forEach(item => {
         const li = document.createElement("li");
@@ -395,7 +386,6 @@ function checkURL() {
 
     result.style.display = "block";
 }
-
 </script>
 
 </body>
