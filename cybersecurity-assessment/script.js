@@ -126,7 +126,23 @@ document.getElementById("assessmentForm").addEventListener("submit", function(ev
         <div class="risk-summary">
             <h3>Risk Score: ${score}%</h3>
             <h3>Risk Level: ${riskLevel}</h3>
-            <p>${failed} security control(s) require attention out of ${securityQuestions.length}.</p>
+
+            <div class="risk-bar" role="progressbar"
+                 aria-valuenow="${score}" aria-valuemin="0"
+                 aria-valuemax="100" aria-label="Risk score">
+                <div class="risk-fill" style="width: ${score}%"></div>
+            </div>
+
+            <div class="report-stats">
+                <div class="report-stat">
+                    <strong>${securityQuestions.length - failed}</strong>
+                    <span>Controls passed</span>
+                </div>
+                <div class="report-stat">
+                    <strong>${failed}</strong>
+                    <span>Controls needing attention</span>
+                </div>
+            </div>
         </div>
 
         <h3>Security Recommendations</h3>
