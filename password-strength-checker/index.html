@@ -1,0 +1,386 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JL SecureHub | Password Strength Checker</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0a0f1c;
+    color: #eaf2ff;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #101c30;
+    padding: 25px 8%;
+    border-bottom: 1px solid #00d9ff;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: #00d9ff;
+}
+
+.logo span {
+    color: white;
+}
+
+header p {
+    margin-top: 8px;
+    color: #9fb2cc;
+}
+
+.container {
+    max-width: 750px;
+    width: 90%;
+    margin: 50px auto;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    color: #9fb2cc;
+    line-height: 1.6;
+}
+
+.card {
+    background: #101c30;
+    border: 1px solid #24344d;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+label {
+    display: block;
+    margin-bottom: 12px;
+    color: #c8d7eb;
+}
+
+.password-box {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    width: 100%;
+    padding: 14px;
+    background: #0a0f1c;
+    border: 1px solid #34465f;
+    border-radius: 6px;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.toggle {
+    background: #24344d;
+    color: white;
+}
+
+.strength {
+    margin-top: 25px;
+}
+
+.strength-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+#strengthText {
+    color: #00d9ff;
+    font-weight: bold;
+}
+
+.meter {
+    height: 10px;
+    background: #24344d;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#meterFill {
+    height: 100%;
+    width: 0%;
+    transition: 0.3s;
+    background: #ff4d4d;
+}
+
+.checks {
+    margin-top: 30px;
+}
+
+.checks h3 {
+    color: #00d9ff;
+    margin-bottom: 15px;
+}
+
+.check {
+    padding: 12px 0;
+    border-bottom: 1px solid #24344d;
+    color: #9fb2cc;
+}
+
+.check span {
+    float: right;
+}
+
+.valid {
+    color: #00e676 !important;
+}
+
+.invalid {
+    color: #ff5252 !important;
+}
+
+.message {
+    margin-top: 25px;
+    padding: 15px;
+    background: #0a0f1c;
+    border-radius: 8px;
+    color: #9fb2cc;
+    line-height: 1.6;
+}
+
+.clear-btn {
+    margin-top: 20px;
+    width: 100%;
+    background: #00d9ff;
+    color: #0a0f1c;
+    font-size: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8497b2;
+    border-top: 1px solid #24344d;
+}
+
+@media(max-width: 500px) {
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .password-box {
+        flex-direction: column;
+    }
+
+    .toggle {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">JL <span>SecureHub</span></div>
+    <p>CYBERSECURITY & SOFTWARE SOLUTIONS</p>
+</header>
+
+<div class="container">
+
+    <section class="hero">
+        <h1>Password Strength Checker</h1>
+        <p>
+            Evaluate password strength and improve your digital security
+            using this interactive cybersecurity tool.
+        </p>
+    </section>
+
+    <div class="card">
+
+        <label for="password">Enter Password</label>
+
+        <div class="password-box">
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter a password..."
+                autocomplete="off">
+
+            <button class="toggle" id="toggleBtn" type="button">
+                Show
+            </button>
+        </div>
+
+        <div class="strength">
+
+            <div class="strength-title">
+                <span>Strength Level</span>
+                <span id="strengthText">Not evaluated</span>
+            </div>
+
+            <div class="meter">
+                <div id="meterFill"></div>
+            </div>
+
+        </div>
+
+        <div class="checks">
+
+            <h3>Password Requirements</h3>
+
+            <div class="check" id="length">
+                At least 12 characters
+                <span>✖</span>
+            </div>
+
+            <div class="check" id="uppercase">
+                Uppercase letter (A-Z)
+                <span>✖</span>
+            </div>
+
+            <div class="check" id="lowercase">
+                Lowercase letter (a-z)
+                <span>✖</span>
+            </div>
+
+            <div class="check" id="number">
+                Number (0-9)
+                <span>✖</span>
+            </div>
+
+            <div class="check" id="symbol">
+                Special character (!@#$)
+                <span>✖</span>
+            </div>
+
+        </div>
+
+        <div class="message" id="message">
+            Enter a password to begin the security evaluation.
+        </div>
+
+        <button class="clear-btn" id="clearBtn" type="button">
+            Clear Password
+        </button>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 JL SecureHub | Cybersecurity & Software Solutions
+</footer>
+
+<script>
+const passwordInput = document.getElementById("password");
+const strengthText = document.getElementById("strengthText");
+const meterFill = document.getElementById("meterFill");
+const message = document.getElementById("message");
+
+function updateCheck(id, passed) {
+    const element = document.getElementById(id);
+    const icon = element.querySelector("span");
+
+    element.classList.toggle("valid", passed);
+    element.classList.toggle("invalid", !passed);
+
+    icon.textContent = passed ? "✔" : "✖";
+}
+
+function evaluatePassword() {
+    const password = passwordInput.value;
+
+    const checks = {
+        length: password.length >= 12,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        symbol: /[^A-Za-z0-9]/.test(password)
+    };
+
+    let score = Object.values(checks).filter(Boolean).length;
+
+    Object.entries(checks).forEach(([id, passed]) => {
+        updateCheck(id, passed);
+    });
+
+    if (password.length === 0) {
+        strengthText.textContent = "Not evaluated";
+        meterFill.style.width = "0%";
+        message.textContent =
+            "Enter a password to begin the security evaluation.";
+        return;
+    }
+
+    let level;
+    let percentage;
+    let advice;
+
+    if (password.length < 8 || score <= 2) {
+        level = "Weak";
+        percentage = 25;
+        advice = "Use a longer, unique password with more variety.";
+    } else if (score === 3) {
+        level = "Medium";
+        percentage = 50;
+        advice = "Improve your password by meeting more requirements.";
+    } else if (score === 4) {
+        level = "Strong";
+        percentage = 75;
+        advice = "Good password. Consider using a longer passphrase.";
+    } else {
+        level = "Very Strong";
+        percentage = 100;
+        advice = "Good structure. Ensure it is unique and not reused.";
+    }
+
+    strengthText.textContent = level;
+    meterFill.style.width = percentage + "%";
+    message.textContent = advice;
+}
+
+passwordInput.addEventListener("input", evaluatePassword);
+
+document.getElementById("toggleBtn").addEventListener("click", function() {
+    const isHidden = passwordInput.type === "password";
+
+    passwordInput.type = isHidden ? "text" : "password";
+    this.textContent = isHidden ? "Hide" : "Show";
+});
+
+document.getElementById("clearBtn").addEventListener("click", function() {
+    passwordInput.value = "";
+    passwordInput.type = "password";
+    document.getElementById("toggleBtn").textContent = "Show";
+    evaluatePassword();
+});
+</script>
+
+</body>
+</html>
