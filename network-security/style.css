@@ -247,3 +247,46 @@ footer {
         margin-bottom: 8px;
     }
 }
+
+@media print {
+    body {
+        background: #ffffff;
+        color: #111111;
+    }
+
+    header,
+    .hero,
+    .services,
+    .intro,
+    .recommendations,
+    .disclaimer,
+    footer,
+    #securityForm button,
+    #printReport {
+        display: none !important;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .assessment {
+        background: #ffffff;
+        color: #111111;
+        border: none;
+        padding: 0;
+    }
+
+    .assessment h2,
+    .results h3 {
+        color: #111111;
+    }
+
+    .results {
+        display: block !important;
+        background: #ffffff;
+        color: #111111;
+        border: 1px solid #cccccc;
+    }
+}
