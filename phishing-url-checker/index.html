@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JL SecureHub | Phishing URL Checker</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0a0f1c;
+    color: #eaf2ff;
+}
+
+header {
+    padding: 22px 8%;
+    background: #101c30;
+    border-bottom: 1px solid #24344c;
+}
+
+.logo {
+    color: #00d9ff;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: white;
+}
+
+main {
+    width: 90%;
+    max-width: 850px;
+    margin: 55px auto;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.hero h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.hero h1 span {
+    color: #00d9ff;
+}
+
+.hero p {
+    color: #aabbd2;
+    line-height: 1.7;
+}
+
+.checker {
+    background: #111d30;
+    border: 1px solid #263951;
+    border-radius: 14px;
+    padding: 30px;
+}
+
+label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    background: #07101d;
+    border: 1px solid #344b67;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #00d9ff;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 8px;
+    background: #00c8ed;
+    color: #06111d;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00e0ff;
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+    padding: 22px;
+    background: #091525;
+    border: 1px solid #344b67;
+    border-radius: 10px;
+}
+
+.result h2 {
+    margin-top: 0;
+}
+
+.risk {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.low {
+    color: #35df91;
+}
+
+.medium {
+    color: #ffbd45;
+}
+
+.high {
+    color: #ff626e;
+}
+
+ul {
+    padding-left: 22px;
+    line-height: 1.9;
+    color: #c2d0e3;
+}
+
+.notice {
+    margin-top: 20px;
+    color: #94a8c1;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8da2bc;
+    border-top: 1px solid #24344c;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    .hero h1 {
+        font-size: 27px;
+    }
+
+    .checker {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">JL <span>SecureHub</span></div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>Phishing <span>URL Checker</span></h1>
+        <p>
+            Analyse suspicious website addresses and identify
+            common warning signs associated with phishing attacks.
+        </p>
+    </section>
+
+    <section class="checker">
+
+        <label for="urlInput">Enter Website URL</label>
+
+        <input
+            type="text"
+            id="urlInput"
+            placeholder="https://example.com"
+        >
+
+        <button onclick="checkURL()">Analyse URL</button>
+
+        <div class="result" id="result">
+
+            <h2>Security Analysis</h2>
+
+            <p id="checkedURL"></p>
+
+            <div class="risk" id="riskLevel"></div>
+
+            <p id="score"></p>
+
+            <h3>Detected Warning Signs</h3>
+            <ul id="warnings"></ul>
+
+            <h3>Security Recommendations</h3>
+            <ul id="recommendations"></ul>
+
+        </div>
+
+        <p class="notice">
+            Disclaimer: This tool uses basic URL-based checks.
+            It cannot confirm whether a website is safe or malicious.
+            Never enter passwords or personal information on suspicious
+            websites.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 JL SecureHub | Cybersecurity & Software Solutions
+</footer>
+
+<script>
+
+function checkURL() {
+
+    const input = document.getElementById("urlInput").value.trim();
+
+    const result = document.getElementById("result");
+    const warningsList = document.getElementById("warnings");
+    const recommendationsList =
+        document.getElementById("recommendations");
+
+    if (!input) {
+        alert("Please enter a website URL.");
+        return;
+    }
+
+    let url;
+
+    try {
+        url = new URL(
+            /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(input)
+                ? input
+                : "https://" + input
+        );
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Unsupported protocol");
+        }
+
+    } catch (error) {
+        alert("Please enter a valid website URL.");
+        return;
+    }
+
+    const hostname = url.hostname.toLowerCase();
+    const fullURL = url.href.toLowerCase();
+
+    let score = 0;
+    const warnings = [];
+    const recommendations = [];
+
+    if (url.protocol !== "https:") {
+        score += 20;
+        warnings.push("Website does not use HTTPS encryption.");
+    }
+
+    if (hostname.includes("@")) {
+        score += 25;
+        warnings.push("URL contains an unusual @ symbol.");
+    }
+
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
+        score += 30;
+        warnings.push("Website uses an IP address instead of a domain name.");
+    }
+
+    if (hostname.split(".").length > 4) {
+        score += 15;
+        warnings.push("URL contains an unusually large number of subdomains.");
+    }
+
+    if (hostname.includes("xn--")) {
+        score += 25;
+        warnings.push("Domain contains encoded characters that may disguise its appearance.");
+    }
+
+    const suspiciousWords = [
+        "login",
+        "verify",
+        "account",
+        "secure",
+        "update",
+        "password",
+        "banking",
+        "confirm",
+        "wallet"
+    ];
+
+    const foundWords = suspiciousWords.filter(word =>
+        hostname.includes(word)
+    );
+
+    if (foundWords.length > 0) {
+        score += Math.min(foundWords.length * 8, 24);
+        warnings.push(
+            "Domain contains potentially sensitive keywords: " +
+            foundWords.join(", ")
+        );
+    }
+
+    if (hostname.includes("-")) {
+        score += 10;
+        warnings.push("Domain contains hyphens that may deserve closer inspection.");
+    }
+
+    if (hostname.length > 40) {
+        score += 10;
+        warnings.push("Domain name is unusually long.");
+    }
+
+    if (fullURL.length > 100) {
+        score += 10;
+        warnings.push("URL is unusually long.");
+    }
+
+    score = Math.min(score, 100);
+
+    let level;
+    let riskClass;
+
+    if (score >= 50) {
+        level = "HIGH RISK";
+        riskClass = "high";
+    } else if (score >= 20) {
+        level = "MEDIUM RISK";
+        riskClass = "medium";
+    } else {
+        level = "LOW RISK";
+        riskClass = "low";
+    }
+
+    if (warnings.length === 0) {
+        warnings.push("No common URL warning signs were detected.");
+    }
+
+    if (score >= 50) {
+        recommendations.push("Avoid opening this website.");
+        recommendations.push("Do not enter passwords or financial details.");
+        recommendations.push("Verify the website through its official source.");
+    } else if (score >= 20) {
+        recommendations.push("Inspect the domain name carefully.");
+        recommendations.push("Confirm the website address independently.");
+        recommendations.push("Avoid sharing sensitive information until verified.");
+    } else {
+        recommendations.push("Continue checking the website's identity.");
+        recommendations.push("Be careful with unexpected links and attachments.");
+        recommendations.push("A low score does not guarantee that a website is safe.");
+    }
+
+    document.getElementById("checkedURL").textContent =
+        "Website: " + url.href;
+
+    const riskElement = document.getElementById("riskLevel");
+    riskElement.textContent = level;
+    riskElement.className = "risk " + riskClass;
+
+    document.getElementById("score").textContent =
+        "Risk score: " + score + " / 100";
+
+    warningsList.innerHTML = "";
+    recommendationsList.innerHTML = "";
+
+    warnings.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        warningsList.appendChild(li);
+    });
+
+    recommendations.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        recommendationsList.appendChild(li);
+    });
+
+    result.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
